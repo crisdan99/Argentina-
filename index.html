@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sitio sobre Argentina</title>
+
+<!-- Fuente Harry Potter -->
+<link href="https://fonts.cdnfonts.com/css/harry-potter" rel="stylesheet">
+
+<style>
+    body {
+        font-family: 'Harry Potter', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #000;
+        color: #0ff;
+    }
+    header {
+        text-align: center;
+        padding: 20px;
+        border-bottom: 2px solid #0ff;
+    }
+    h1 {
+        font-size: 2.5em;
+        text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+    }
+    nav {
+        display: flex;
+        justify-content: center;
+        background: #111;
+        border-bottom: 1px solid #0ff;
+    }
+    nav button {
+        background: transparent;
+        border: none;
+        color: #0ff;
+        padding: 15px;
+        font-size: 1.2em;
+        cursor: pointer;
+    }
+    nav button:hover {
+        background: #0ff;
+        color: black;
+    }
+    main {
+        padding: 20px;
+    }
+    section {
+        background: rgba(0,0,0,0.7);
+        border: 1px solid #0ff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 0 10px #0ff;
+    }
+    h2 {
+        color: #ff00ff;
+        text-shadow: 0 0 5px #ff00ff;
+    }
+    input, textarea {
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 10px;
+        background: black;
+        border: 1px solid #0ff;
+        color: #0ff;
+        font-family: inherit;
+    }
+    button.publicar, button.eliminar {
+        background: #0ff;
+        border: none;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+    button.publicar:hover, button.eliminar:hover {
+        background: #ff00ff;
+        color: black;
+    }
+    button.eliminar {
+        background: red;
+        color: white;
+    }
+    button.eliminar:hover {
+        background: darkred;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Argentina</h1>
+</header>
+
+<nav>
+    <button onclick="mostrar('inicio')">Inicio</button>
+    <button onclick="mostrar('editor')">Editor</button>
+</nav>
+
+<main id="inicio">
+    <div id="publicaciones"></div>
+</main>
+
+<main id="editor" style="display:none;">
+    <h2>Agregar artículo sobre Argentina</h2>
+    <input type="text" id="titulo" placeholder="Título">
+    <textarea id="texto" rows="4" placeholder="Escribe aquí..."></textarea>
+    <button class="publicar" onclick="publicar()">Publicar</button>
+</main>
+
+<script>
+    function mostrar(seccion) {
+        document.getElementById('inicio').style.display = seccion === 'inicio' ? 'block' : 'none';
+        document.getElementById('editor').style.display = seccion === 'editor' ? 'block' : 'none';
+    }
+
+    function cargarPublicaciones() {
+        const publicaciones = JSON.parse(localStorage.getItem('publicaciones')) || [];
+        const contenedor = document.getElementById('publicaciones');
+        contenedor.innerHTML = '';
+        publicaciones.forEach((pub, index) => {
+            const section = document.createElement('section');
+            section.innerHTML = `<h2>${pub.titulo}</h2><p>${pub.texto}</p>
+                                 <button class="eliminar" onclick="eliminar(${index})">Eliminar</button>`;
+            contenedor.appendChild(section);
+        });
+    }
+
+    function publicar() {
+        const titulo = document.getElementById('titulo').value;
+        const texto = document.getElementById('texto').value;
+        if (titulo && texto) {
+            const publicaciones = JSON.parse(localStorage.getItem('publicaciones')) || [];
+            publicaciones.unshift({ titulo, texto }); // lo nuevo arriba
+            localStorage.setItem('publicaciones', JSON.stringify(publicaciones));
+            document.getElementById('titulo').value = '';
+            document.getElementById('texto').value = '';
+            mostrar('inicio');
+            cargarPublicaciones();
+        } else {
+            alert("Por favor completa todos los campos.");
+        }
+    }
+
+    function eliminar(index) {
+        const publicaciones = JSON.parse(localStorage.getItem('publicaciones')) || [];
+        publicaciones.splice(index, 1);
+        localStorage.setItem('publicaciones', JSON.stringify(publicaciones));
+        cargarPublicaciones();
+    }
+
+    cargarPublicaciones();
+</script>
+
+</body>
+</html>
